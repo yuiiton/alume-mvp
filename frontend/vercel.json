@@ -1,8 +1,9 @@
 {
+  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://alume-mvp.onrender.com"
+      "destination": "https://alume-mvp.onrender.com/$1"
     }
   ],
   "headers": [
