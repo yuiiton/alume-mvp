@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://SEU-BACKEND.onrender.com/$1"
+      "destination": "https://alume-mvp.onrender.com"
     }
   ],
   "headers": [
