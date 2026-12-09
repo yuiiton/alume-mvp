@@ -7,6 +7,8 @@ export const routes = {
   dashboard: new URL('../features/dashboard/dashboard.html', import.meta.url).href,
   agenda: new URL('../features/agenda/agenda.html', import.meta.url).href,
   assistant: new URL('../features/assistant/assistant.html', import.meta.url).href,
+  feedback: new URL('../features/feedback/feedback.html', import.meta.url).href,
+  feedbackInsights: new URL('../features/feedback/feedback-insights.html', import.meta.url).href,
   simulator(sigla) {
     const url = new URL('../features/simulator/simulator.html', import.meta.url);
     if (sigla) url.searchParams.set('sigla', sigla);

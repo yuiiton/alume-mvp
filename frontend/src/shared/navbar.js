@@ -8,6 +8,7 @@ const ITEMS = [
   { key: 'agenda', label: 'Minha agenda', shortLabel: 'Agenda', icon: 'bi-calendar3', href: routes.agenda },
   { key: 'simulator', label: 'Simulador de faltas', shortLabel: 'Simulador', icon: 'bi-calculator', href: routes.simulator() },
   { key: 'assistant', label: 'Assistente', shortLabel: 'Assistente', icon: 'bi-chat-dots', href: routes.assistant },
+  { key: 'feedback', label: 'Feedback', shortLabel: 'Feedback', icon: 'bi-chat-square-heart', href: routes.feedback },
 ];
 
 function showMessage(message) {

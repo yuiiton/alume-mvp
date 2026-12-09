@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     # Fuso horário usado para decidir o período letivo a partir da data da requisição
     app_timezone: str = "America/Maceio"
 
+    # Matrícula autorizada a visualizar o painel resumido de insights do feedback (MVP)
+    feedback_admin_matricula: str = "202610030024"
+
     @field_validator("app_timezone")
     @classmethod
     def _validar_fuso(cls, value: str) -> str:

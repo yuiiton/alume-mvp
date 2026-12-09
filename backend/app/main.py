@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.redis import close_redis
 from app.disciplines.router import router as disciplines_router
+from app.feedback.router import router as feedback_router
 from app.schedule.router import router as schedule_router
 from app.simulator.router import router as simulator_router
 
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(simulator_router)
     app.include_router(api_keys_router)
     app.include_router(assistant_router)
+    app.include_router(feedback_router)
 
     @app.get("/health", tags=["infra"])
     async def health() -> dict:

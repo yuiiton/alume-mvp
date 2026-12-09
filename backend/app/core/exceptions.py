@@ -103,6 +103,18 @@ class GeminiTimeoutError(AlumeError):
     message = "O assistente demorou mais que o esperado para responder. Tente novamente."
 
 
+class FeedbackForbiddenError(AlumeError):
+    status_code = 403
+    code = "FEEDBACK_FORBIDDEN"
+    message = "Acesso restrito: apenas a matrícula administradora pode visualizar os insights."
+
+
+class InvalidFeedbackError(AlumeError):
+    status_code = 422
+    code = "INVALID_FEEDBACK"
+    message = "Revise as respostas do formulário de feedback."
+
+
 def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
