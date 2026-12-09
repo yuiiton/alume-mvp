@@ -1,14 +1,16 @@
 /* Service Worker do Alume (PWA).
  * - Estratégia network-first para assets estáticos locais (sempre prioriza versão atualizada).
- * - Nunca intercepta nem cacheia chamadas de API (cross-origin ou métodos != GET).
+ * - Nunca intercepta nem cacheia chamadas de API (/api/*, cross-origin ou métodos != GET).
  */
 
-const CACHE_NAME = 'alume-shell-v1';
+const CACHE_NAME = 'alume-shell-v2';
 
 const APP_SHELL = [
   '/',
   '/index.html',
   '/public/manifest.json',
+  '/public/icons/icon-192.png',
+  '/public/icons/icon-512.png',
   '/public/icons/icon-192.svg',
   '/public/icons/icon-512.svg',
   '/src/shared/styles.css',
@@ -35,8 +37,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Nunca intercepta requisições para o backend ou CDNs externos
-  if (url.origin !== self.location.origin) return;
+  // Nunca intercepta requisições para o backend (proxy /api em produção) nem CDNs externos
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(request)
@@ -47,6 +49,9 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request)),
+      .catch(async () => {
+        const cached = await caches.match(request);
+        return cached || new Response('Sem conexão no momento.', { status: 503, statusText: 'Offline' });
+      }),
   );
 });

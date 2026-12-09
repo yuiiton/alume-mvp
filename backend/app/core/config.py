@@ -38,8 +38,10 @@ class Settings(BaseSettings):
     # CORS e validação de Origin
     allowed_origins: list[str] = ["http://localhost:5500"]
 
-    # Rate limit de login (tentativas por janela de tempo por IP)
+    # Rate limit de login (falhas por IP+matrícula e teto de rajada por IP para redes compartilhadas)
     login_rate_limit_max_attempts: int = Field(default=10, ge=1)
+    login_ip_fail_limit_max_attempts: int = Field(default=30, ge=1)
+    login_ip_burst_limit_max_attempts: int = Field(default=120, ge=1)
     login_rate_limit_window_seconds: int = Field(default=60, ge=1)
 
     # Fuso horário usado para decidir o período letivo a partir da data da requisição

@@ -6,9 +6,11 @@ from app.auth.schemas import LoginRequest, LoginResponse
 from app.auth.service import AuthService
 from app.auth.session import SessionStore
 from app.core.config import Settings, get_settings
+from app.core.exceptions import InvalidCredentialsError
 from app.core.security import (
-    enforce_login_rate_limit,
+    LoginRateLimiter,
     get_academic_cache,
+    get_login_rate_limiter,
     get_session_store,
     validate_origin,
 )
@@ -40,7 +42,7 @@ def _cookie_attributes(settings: Settings) -> dict:
 @router.post(
     "/login",
     response_model=LoginResponse,
-    dependencies=[Depends(validate_origin), Depends(enforce_login_rate_limit)],
+    dependencies=[Depends(validate_origin)],
 )
 async def login(
     body: LoginRequest,
@@ -48,9 +50,17 @@ async def login(
     response: Response,
     service: AuthService = Depends(get_auth_service),
     settings: Settings = Depends(get_settings),
+    rate_limiter: LoginRateLimiter = Depends(get_login_rate_limiter),
 ) -> LoginResponse:
+    await rate_limiter.check(request, body.username)
     previous_token = request.cookies.get(settings.cookie_name)
-    result = await service.login(body.username, body.password, previous_token=previous_token)
+    try:
+        result = await service.login(body.username, body.password, previous_token=previous_token)
+    except InvalidCredentialsError:
+        await rate_limiter.record_failure(request, body.username)
+        raise
+
+    await rate_limiter.clear_account_failures(request, body.username)
 
     response.set_cookie(
         key=settings.cookie_name,

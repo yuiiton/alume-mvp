@@ -1,8 +1,12 @@
 import { redirectToDashboard } from '../../shared/auth-state.js';
+import { API_BASE_URL } from '../../shared/config.js';
 import { registerPwa } from '../../shared/pwa.js';
 import { login } from './auth-api.js';
 
 registerPwa();
+
+// Aquece o backend antecipadamente caso esteja em hibernação (cold start no plano gratuito).
+fetch(`${API_BASE_URL}/health`, { method: 'GET', cache: 'no-store' }).catch(() => {});
 
 const form = document.getElementById('loginForm');
 const usernameInput = document.getElementById('login');
@@ -35,15 +39,21 @@ form.addEventListener('submit', async (event) => {
   showNotice('', null);
   setLoading(true);
   let redirecting = false;
+  const coldStartTimer = setTimeout(() => {
+    showNotice('Conectando ao servidor. Na primeira tentativa isso pode levar alguns segundos...', null);
+  }, 4500);
 
   try {
     await login(usernameInput.value.trim(), passwordInput.value);
+    clearTimeout(coldStartTimer);
     showNotice('Login realizado com sucesso.', 'success');
     redirecting = true;
     redirectToDashboard();
   } catch (error) {
+    clearTimeout(coldStartTimer);
     showNotice(error.message, 'error');
   } finally {
+    clearTimeout(coldStartTimer);
     // A senha não deve permanecer no formulário depois da tentativa.
     passwordInput.value = '';
     // Em caso de sucesso, mantém o formulário travado enquanto a próxima tela carrega.

@@ -1,5 +1,5 @@
 import { API_BASE_URL } from './config.js';
-import { redirectToLogin } from './auth-state.js';
+import { hadActiveSession, markSessionActive, redirectToLogin } from './auth-state.js';
 
 /**
  * Erro lançado quando o backend responde com falha ou não é possível contatá-lo.
@@ -13,6 +13,13 @@ export class ApiError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+function friendlyHttpFallback(status) {
+  if (status === 502 || status === 503 || status === 504) {
+    return 'O servidor está iniciando ou temporariamente indisponível. Aguarde alguns instantes e tente novamente.';
+  }
+  return 'Ocorreu um erro inesperado. Tente novamente.';
 }
 
 /**
@@ -38,17 +45,21 @@ export async function request(path, { method = 'GET', body, redirectOnUnauthoriz
   }
 
   if (response.status === 401 && redirectOnUnauthorized) {
-    redirectToLogin({ expired: true });
+    redirectToLogin({ expired: hadActiveSession() });
   }
 
   const data = response.status === 204 ? null : await response.json().catch(() => null);
 
   if (!response.ok) {
     const error = data?.error;
-    throw new ApiError(error?.message ?? 'Ocorreu um erro inesperado. Tente novamente.', {
+    throw new ApiError(error?.message ?? friendlyHttpFallback(response.status), {
       status: response.status,
       code: error?.code ?? 'UNKNOWN_ERROR',
     });
+  }
+
+  if (redirectOnUnauthorized && path !== '/auth/logout') {
+    markSessionActive();
   }
 
   return data;

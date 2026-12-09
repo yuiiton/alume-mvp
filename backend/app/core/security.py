@@ -38,28 +38,87 @@ def validate_origin(request: Request, settings: Settings = Depends(get_settings)
         raise ForbiddenOriginError()
 
 
-async def enforce_login_rate_limit(
-    request: Request,
-    redis=Depends(get_redis),
-    settings: Settings = Depends(get_settings),
-) -> None:
-    """Limita tentativas consecutivas de login por IP usando contador com TTL no Redis."""
+def _extract_client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for")
-    client_ip = (
-        forwarded.split(",")[0].strip()
-        if forwarded
-        else (request.client.host if request.client else "unknown")
-    )
-    key = f"alume:ratelimit:login:{client_ip}"
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+async def _get_counter(redis, key: str) -> int:
+    try:
+        raw = await redis.get(key)
+        return int(raw) if raw is not None else 0
+    except (RedisError, ValueError, TypeError):
+        return 0
+
+
+async def _incr_with_ttl(redis, key: str, ttl_seconds: int) -> int:
     try:
         attempts = await redis.incr(key)
         if attempts == 1:
-            await redis.expire(key, settings.login_rate_limit_window_seconds)
+            await redis.expire(key, ttl_seconds)
+        return attempts
     except RedisError:
-        return
+        return 0
 
-    if attempts > settings.login_rate_limit_max_attempts:
-        raise RateLimitExceededError()
+
+class LoginRateLimiter:
+    """Proteção contra força bruta sem bloquear turmas inteiras na mesma rede Wi-Fi (NAT).
+
+    - Permite grande volume de logins legítimos simultâneos vindos de um mesmo IP.
+    - Bloqueia excesso de falhas de senha por (IP + matrícula) e por IP.
+    """
+
+    def __init__(self, redis, settings: Settings) -> None:
+        self._redis = redis
+        self._settings = settings
+
+    async def check(self, request: Request, username: str) -> None:
+        client_ip = _extract_client_ip(request)
+        window = self._settings.login_rate_limit_window_seconds
+
+        burst = await _incr_with_ttl(
+            self._redis, f"alume:ratelimit:login:burst:{client_ip}", window
+        )
+        if burst > self._settings.login_ip_burst_limit_max_attempts:
+            raise RateLimitExceededError()
+
+        account_fails = await _get_counter(
+            self._redis, f"alume:ratelimit:login:fail:{client_ip}:{username}"
+        )
+        if account_fails >= self._settings.login_rate_limit_max_attempts:
+            raise RateLimitExceededError()
+
+        ip_fails = await _get_counter(
+            self._redis, f"alume:ratelimit:login:ipfail:{client_ip}"
+        )
+        if ip_fails >= self._settings.login_ip_fail_limit_max_attempts:
+            raise RateLimitExceededError()
+
+    async def record_failure(self, request: Request, username: str) -> None:
+        client_ip = _extract_client_ip(request)
+        window = self._settings.login_rate_limit_window_seconds
+        await _incr_with_ttl(
+            self._redis, f"alume:ratelimit:login:fail:{client_ip}:{username}", window
+        )
+        await _incr_with_ttl(
+            self._redis, f"alume:ratelimit:login:ipfail:{client_ip}", window
+        )
+
+    async def clear_account_failures(self, request: Request, username: str) -> None:
+        client_ip = _extract_client_ip(request)
+        try:
+            await self._redis.delete(f"alume:ratelimit:login:fail:{client_ip}:{username}")
+        except RedisError:
+            return
+
+
+def get_login_rate_limiter(
+    redis=Depends(get_redis),
+    settings: Settings = Depends(get_settings),
+) -> LoginRateLimiter:
+    return LoginRateLimiter(redis, settings)
 
 
 async def get_current_session(

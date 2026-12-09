@@ -177,6 +177,14 @@ function hideChatErrorScreen() {
   chatForm.hidden = false;
 }
 
+const MAX_HISTORY_CONTENT_LENGTH = 6000;
+
+function trimHistoryText(value) {
+  const clean = String(value ?? '').trim();
+  if (clean.length <= MAX_HISTORY_CONTENT_LENGTH) return clean;
+  return `${clean.slice(0, MAX_HISTORY_CONTENT_LENGTH - 3)}...`;
+}
+
 async function submitChatMessage(rawText, { reuseUserBubble = false } = {}) {
   const text = rawText.trim();
   if (!text || !hasApiKey || isSendingChat) return;
@@ -201,8 +209,8 @@ async function submitChatMessage(rawText, { reuseUserBubble = false } = {}) {
     appendMessage('assistant', response.reply, { markdown: true });
     chatHistory = [
       ...historySnapshot,
-      { role: 'user', content: text },
-      { role: 'assistant', content: response.reply },
+      { role: 'user', content: trimHistoryText(text) },
+      { role: 'assistant', content: trimHistoryText(response.reply) },
     ].slice(-20);
   } catch (error) {
     if (error.status === 401) return;

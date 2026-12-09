@@ -256,7 +256,9 @@ class AssistantToolbox:
 
         if not query:
             return {"erro": "Informe o nome ou a sigla da disciplina."}
-        if isinstance(raw_faltas, float) and raw_faltas.is_integer():
+        if isinstance(raw_faltas, str) and raw_faltas.strip().isdigit():
+            raw_faltas = int(raw_faltas.strip())
+        elif isinstance(raw_faltas, float) and raw_faltas.is_integer():
             raw_faltas = int(raw_faltas)
         if isinstance(raw_faltas, bool) or not isinstance(raw_faltas, int) or raw_faltas < 0:
             return {"erro": "Informe uma quantidade inteira de faltas maior ou igual a zero."}

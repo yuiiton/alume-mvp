@@ -243,3 +243,25 @@ async def test_chat_faz_retry_e_fallback_em_503_do_gemini(auth_client):
     assert resp.status_code == 200
     assert resp.json()["reply"] == "Ok após 503"
     assert primary_route.call_count == 2
+
+
+@respx.mock
+async def test_chat_aceita_historico_longo_acima_de_4000_chars(auth_client):
+    await auth_client.put("/api-key", json={"api_key": SAMPLE_KEY}, headers={"Origin": ORIGIN})
+    respx.post(GEMINI_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={"candidates": [{"content": {"role": "model", "parts": [{"text": "Certo!"}]}}]},
+        )
+    )
+
+    resp = await auth_client.post(
+        "/assistant/chat",
+        json={
+            "message": "Resuma em uma frase.",
+            "history": [{"role": "assistant", "content": "A" * 5500}],
+        },
+        headers={"Origin": ORIGIN},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["reply"] == "Certo!"

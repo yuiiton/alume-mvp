@@ -133,5 +133,12 @@ async def test_toolbox_trata_entradas_invalidas_sem_excecao(settings, store, red
     )
     assert "erro" in invalid_sim
 
+    sim_str = await toolbox.execute(
+        session,
+        "simular_ausencias",
+        {"nome_ou_sigla": "logica", "faltas_simuladas": "4"},
+    )
+    assert sim_str["simulacao"]["faltas_acumuladas"] == 8
+
     unknown = await toolbox.execute(session, "ferramenta_inexistente", {})
     assert "erro" in unknown

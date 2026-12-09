@@ -177,11 +177,18 @@ function render(data) {
 
 async function load() {
   showState('Carregando agenda...');
+  const slowTimer = setTimeout(() => {
+    if (!stateBox.hidden) {
+      stateBox.textContent = 'Conectando ao servidor. Na primeira tentativa isso pode levar alguns segundos...';
+    }
+  }, 5000);
   try {
     render(await fetchSchedule());
   } catch (error) {
     if (error.status === 401) return;
     showState(error.message, { error: true, onRetry: load });
+  } finally {
+    clearTimeout(slowTimer);
   }
 }
 

@@ -77,11 +77,18 @@ function render(data) {
 
 async function load() {
   showState('Carregando disciplinas...');
+  const slowTimer = setTimeout(() => {
+    if (!stateBox.hidden) {
+      stateBox.textContent = 'Conectando ao servidor. Na primeira tentativa isso pode levar alguns segundos...';
+    }
+  }, 5000);
   try {
     render(await fetchDisciplines());
   } catch (error) {
     if (error.status === 401) return; // sessão inválida: o http-client já redirecionou para o login
     showState(error.message, { error: true, onRetry: load });
+  } finally {
+    clearTimeout(slowTimer);
   }
 }
 

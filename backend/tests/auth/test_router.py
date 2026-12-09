@@ -92,14 +92,7 @@ async def test_cors_permite_credenciais_para_origem_do_frontend(client):
 
 
 @respx.mock
-async def test_logout_invalida_sessao_e_remove_cookie(client, app, redis):
-    _mock_suap_ok()
-    await client.post("/auth/login", json=BODY, headers=HEADERS)
-    assert len(await redis.keys("alume:session:*")) == 1
-
-
-@respx.mock
-async def test_headers_de_seguranca_e_rate_limit_no_login(client):
+async def test_headers_de_seguranca_e_rate_limit_no_login(client, app, redis):
     respx.post(TOKEN_URL).mock(return_value=httpx.Response(401))
 
     health = await client.get("/health")
@@ -114,6 +107,25 @@ async def test_headers_de_seguranca_e_rate_limit_no_login(client):
     blocked = await client.post("/auth/login", json=BODY, headers=HEADERS)
     assert blocked.status_code == 429
     assert blocked.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
+
+
+@respx.mock
+async def test_logins_bem_sucedidos_em_rede_compartilhada_nao_bloqueiam_colegas(client):
+    _mock_suap_ok()
+
+    for idx in range(15):
+        resp = await client.post(
+            "/auth/login",
+            json={"username": f"2026100300{idx:02d}", "password": "ok"},
+            headers=HEADERS,
+        )
+        assert resp.status_code == 200
+
+
+@respx.mock
+async def test_logout_invalida_sessao_e_remove_cookie(client, app, redis):
+    _mock_suap_ok()
+    await client.post("/auth/login", json=BODY, headers=HEADERS)
     jwt_do_alume = client.cookies.get("alume_session")
 
     @app.get("/_protegida")
@@ -176,42 +188,5 @@ async def test_relogin_nao_deixa_sessao_orfa_no_redis(client, redis):
     _mock_suap_ok()
     await client.post("/auth/login", json=BODY, headers=HEADERS)
     assert len(await redis.keys("alume:session:*")) == 1
-
-
-@respx.mock
-async def test_headers_de_seguranca_e_rate_limit_no_login(client):
-    respx.post(TOKEN_URL).mock(return_value=httpx.Response(401))
-
-    health = await client.get("/health")
-    assert health.headers["x-content-type-options"] == "nosniff"
-    assert health.headers["x-frame-options"] == "DENY"
-    assert health.headers["referrer-policy"] == "strict-origin-when-cross-origin"
-
-    for _ in range(10):
-        resp = await client.post("/auth/login", json=BODY, headers=HEADERS)
-        assert resp.status_code == 401
-
-    blocked = await client.post("/auth/login", json=BODY, headers=HEADERS)
-    assert blocked.status_code == 429
-    assert blocked.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"
-
     await client.post("/auth/login", json=BODY, headers=HEADERS)
     assert len(await redis.keys("alume:session:*")) == 1
-
-
-@respx.mock
-async def test_headers_de_seguranca_e_rate_limit_no_login(client):
-    respx.post(TOKEN_URL).mock(return_value=httpx.Response(401))
-
-    health = await client.get("/health")
-    assert health.headers["x-content-type-options"] == "nosniff"
-    assert health.headers["x-frame-options"] == "DENY"
-    assert health.headers["referrer-policy"] == "strict-origin-when-cross-origin"
-
-    for _ in range(10):
-        resp = await client.post("/auth/login", json=BODY, headers=HEADERS)
-        assert resp.status_code == 401
-
-    blocked = await client.post("/auth/login", json=BODY, headers=HEADERS)
-    assert blocked.status_code == 429
-    assert blocked.json()["error"]["code"] == "RATE_LIMIT_EXCEEDED"

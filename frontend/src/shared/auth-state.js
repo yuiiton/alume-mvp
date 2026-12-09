@@ -19,7 +19,34 @@ export const routes = {
   },
 };
 
+const SESSION_MARKER_KEY = 'alume_had_session';
+
+export function markSessionActive() {
+  try {
+    localStorage.setItem(SESSION_MARKER_KEY, '1');
+  } catch {
+    // Armazenamento pode estar indisponível em navegação restrita.
+  }
+}
+
+export function clearSessionMarker() {
+  try {
+    localStorage.removeItem(SESSION_MARKER_KEY);
+  } catch {
+    // Ignora falha de acesso ao storage.
+  }
+}
+
+export function hadActiveSession() {
+  try {
+    return localStorage.getItem(SESSION_MARKER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function redirectToLogin({ expired = false } = {}) {
+  clearSessionMarker();
   const url = new URL(routes.login);
   if (expired) url.searchParams.set('expired', '1');
   window.location.replace(url.href);
