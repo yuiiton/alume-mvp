@@ -1,0 +1,12 @@
+.vscode
+dev-docs
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Segredos locais
+.env

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <!-- Define a codificação, a escala em dispositivos móveis e a cor do navegador. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>Alume — Minha agenda</title>
+
+  <!-- Bootstrap fornece estilos utilitários e Bootstrap Icons fornece os ícones. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* Cores de destaque e regras básicas para toda a tela. */
+    :root {
+      --green: #16a34a;
+      --blue: #2563eb;
+      --line: #383838;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    /* Coluna de navegação e espaço reservado para o conteúdo da página. */
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid #252525;
+      padding: 32px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+      background: #090909;
+    }
+
+    /* Marca e links de navegação compartilhados com as outras telas. */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      background: white;
+      color: #171717;
+      width: 33px;
+      height: 33px;
+      border-radius: 11px;
+      box-shadow: 0 0 0 5px #1d1d1d;
+    }
+
+    .nav-title {
+      color: #777;
+      text-transform: uppercase;
+      font-size: .66rem;
+      letter-spacing: .12em;
+      padding: 0 11px;
+      margin-bottom: 8px;
+    }
+
+    .side .nav-link {
+      color: #aaa;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      font-size: .87rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .side .nav-link:hover,
+    .side .nav-link.active {
+      color: #fff;
+      background: #1d1d1d;
+    }
+
+    .side .nav-link.active {
+      box-shadow: inset 2px 0 var(--green);
+    }
+
+    /* Centraliza e estiliza o cartão que contém a agenda semanal. */
+    main {
+      padding: clamp(24px, 5vw, 64px);
+    }
+
+    .calendar-card {
+      max-width: 1000px;
+      min-height: 570px;
+      border: 1px solid #343434;
+      border-radius: 24px;
+      margin: auto;
+      padding: 38px clamp(24px, 5vw, 60px) 48px;
+      background: #101010;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+    }
+
+    .calendar-card h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -.03em;
+      margin: 0 0 42px;
+    }
+
+    /* Linha do mês e botões para percorrer semanas. */
+    .month-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .month-name {
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .month-row button {
+      border: 0;
+      background: none;
+      color: white;
+      font-size: 1.1rem;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .month-row button:hover {
+      background: #1d1d1d;
+      color: #fff;
+    }
+
+    .month-row button:focus-visible,
+    .day:focus-visible,
+    .side .nav-link:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+
+    /* Grade dos dias e marcação visual do dia selecionado. */
+    .week {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(60px, 1fr));
+      gap: 8px;
+      margin: 0 auto 17px;
+      max-width: 800px;
+    }
+
+    .day {
+      border: 0;
+      background: transparent;
+      color: #fff;
+      border-radius: 16px;
+      min-height: 77px;
+      display: grid;
+      place-content: center;
+      gap: 5px;
+      font-size: .92rem;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .day span:first-child {
+      font-size: .78rem;
+    }
+
+    .day:hover {
+      background: #161616;
+      transform: translateY(-2px);
+    }
+
+    .day.selected {
+      background: #2563eb;
+    }
+
+    /* Lista de aulas correspondente ao dia ativo. */
+    .agenda-day {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .day-name {
+      font-size: .95rem;
+      margin: 12px 0 6px;
+    }
+
+    .class-item {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 14px;
+      padding: 17px 18px;
+      margin-bottom: 10px;
+      border: 1px solid #292929;
+      border-radius: 14px;
+      background: #090909;
+    }
+
+    .class-item:last-child {
+      border-bottom: 0;
+    }
+
+    .time {
+      font-size: .88rem;
+      color: var(--green);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .class-name {
+      font-weight: 550;
+      font-size: .97rem;
+    }
+
+    .room {
+      color: #bbb;
+      font-size: .85rem;
+      margin-top: 12px;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+
+    /* Em telas menores, move a navegação para baixo e ajusta a agenda. */
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      main {
+        padding: 18px 12px 88px;
+      }
+
+      .side {
+        position: fixed;
+        z-index: 3;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 68px;
+        border: 0;
+        border-top: 1px solid #292929;
+        padding: 6px 10px;
+        display: block;
+      }
+
+      .brand,
+      .nav-title {
+        display: none;
+      }
+
+      .side nav {
+        height: 100%;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+      }
+
+      .side .nav-link {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 7px 4px;
+        font-size: .55rem;
+        text-align: center;
+      }
+
+      .side .nav-link i {
+        font-size: 1rem;
+      }
+
+      .side .nav-link span {
+        max-width: 66px;
+        overflow-wrap: anywhere;
+      }
+
+      .side .nav-link.active {
+        box-shadow: inset 0 2px var(--green);
+      }
+
+      .calendar-card {
+        border-radius: 21px;
+        padding: 25px 18px 30px;
+        min-height: 560px;
+      }
+
+      .calendar-card h1 {
+        font-size: 1.5rem;
+        margin-bottom: 37px;
+      }
+
+      .month-row {
+        margin-bottom: 22px;
+      }
+
+      .week {
+        gap: 2px;
+      }
+
+      .day {
+        min-height: 66px;
+        border-radius: 13px;
+        font-size: .85rem;
+      }
+
+      .class-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Links para as telas do protótipo; aria-current identifica a página atual. -->
+    <aside class="side" aria-label="Navegação principal">
+      <a class="brand" href="index.html">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        alume
+      </a>
+      <nav>
+        <div class="nav-title">Menu</div>
+        <a class="nav-link" href="index.html">
+          <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link active" href="agenda.html" aria-current="page">
+          <i class="bi bi-calendar3"></i><span>Minha agenda</span>
+        </a>
+        <a class="nav-link" href="simulador.html">
+          <i class="bi bi-calculator"></i><span>Simulador de faltas</span>
+        </a>
+        <a class="nav-link" href="assistente.html">
+          <i class="bi bi-chat-dots"></i><span>Assistente</span>
+        </a>
+        <a class="nav-link" href="login.html">
+          <i class="bi bi-box-arrow-in-right"></i><span>Login</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- A grade de dias é criada pelo JavaScript no elemento #week. -->
+    <main>
+      <section class="calendar-card" aria-labelledby="agendaTitle">
+        <h1 id="agendaTitle">Minha semana</h1>
+
+        <!-- Os controles chamam changeWeek para avançar ou voltar sete dias. -->
+        <div class="month-row">
+          <button type="button" aria-label="Semana anterior" onclick="changeWeek(-1)">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <div class="month-name" id="monthLabel">Novembro de 2026</div>
+          <button type="button" aria-label="Próxima semana" onclick="changeWeek(1)">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="week" id="week" role="group" aria-label="Dias da semana"></div>
+
+        <!-- Conteúdo atualizado ao escolher um dia; aria-live anuncia mudanças. -->
+        <section class="agenda-day" aria-live="polite">
+          <h2 class="day-name" id="dayLabel">Segunda-feira</h2>
+          <div id="classes">
+            <article class="class-item">
+              <div class="time">18:00 - 18:40</div>
+              <div>
+                <div class="class-name">Lógica de programação</div>
+                <div class="room">Lab 10</div>
+              </div>
+            </article>
+            <article class="class-item">
+              <div class="time">18:40 - 19:20</div>
+              <div>
+                <div class="class-name">Administração</div>
+                <div class="room">Sala 12</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Abreviações dos dias usadas nos botões da semana.
+    const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    // A data inicial corresponde à segunda-feira da semana demonstrada no protótipo.
+    let monday = new Date(2026, 10, 16);
+
+    // Índice do dia atualmente selecionado, contando a partir de segunda-feira.
+    let selected = 0;
+
+    // Atualiza o mês mostrado e recria os cinco botões de dias úteis.
+    function drawWeek() {
+      const week = document.getElementById('week');
+      week.innerHTML = '';
+      document.getElementById('monthLabel').textContent = new Intl.DateTimeFormat(
+        'pt-BR',
+        { month: 'long', year: 'numeric' }
+      )
+        .format(monday)
+        .replace(/^./, c => c.toUpperCase())
+        .replace(' de ', ' de ');
+
+      for (let i = 0; i < 5; i++) {
+        const date = new Date(monday);
+        date.setDate(monday.getDate() + i);
+
+        // Cada botão mostra o dia da semana e sua data numérica.
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'day' + (i === selected ? ' selected' : '');
+        button.setAttribute('aria-pressed', i === selected ? 'true' : 'false');
+        button.innerHTML = '<span>' + days[date.getDay()] + '</span><span>' + date.getDate() + '</span>';
+
+        // Ao selecionar um dia, atualiza o destaque, o título e a lista de aulas.
+        button.onclick = () => {
+          selected = i;
+          drawWeek();
+          document.getElementById('dayLabel').textContent = new Intl.DateTimeFormat(
+            'pt-BR',
+            { weekday: 'long' }
+          )
+            .format(date)
+            .replace(/^./, c => c.toUpperCase());
+
+          document.getElementById('classes').innerHTML = i === 0
+            ? '<article class="class-item"><div class="time">18:00 - 18:40</div><div><div class="class-name">Lógica de programação</div><div class="room">Lab 10</div></div></article><article class="class-item"><div class="time">18:40 - 19:20</div><div><div class="class-name">Administração</div><div class="room">Sala 12</div></div></article>'
+            : '<p class="text-secondary mt-4">Nenhuma aula cadastrada para este dia.</p>';
+        };
+
+        week.appendChild(button);
+      }
+    }
+
+    // Avança ou volta uma semana e volta a selecionar o primeiro dia útil.
+    function changeWeek(offset) {
+      monday.setDate(monday.getDate() + offset * 7);
+      selected = 0;
+      drawWeek();
+      document.getElementById('dayLabel').textContent = new Intl.DateTimeFormat(
+        'pt-BR',
+        { weekday: 'long' }
+      )
+        .format(monday)
+        .replace(/^./, c => c.toUpperCase());
+    }
+
+    // Desenha a semana inicial assim que o navegador executa o script.
+    drawWeek();
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171717">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../../public/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="../../../public/icons/icon-192.svg">
+  <title>Alume — Simulador de faltas</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../../shared/styles.css" rel="stylesheet">
+</head>
+<body class="app-page simulator-page">
+  <div class="app">
+    <aside class="side" id="navbar"></aside>
+
+    <main>
+      <div class="canvas">
+        <header class="heading">
+          <div>
+            <div class="subtle" id="period">ALUME</div>
+            <h1>Simulador de faltas</h1>
+            <div class="sync-meta">Veja como ausências futuras hipotéticas afetam sua frequência.</div>
+          </div>
+        </header>
+
+        <div id="state" class="state" role="status">Carregando disciplinas...</div>
+
+        <div class="simulator-grid" id="simulatorContent" hidden>
+          <section class="panel" aria-labelledby="formTitle">
+            <h2 id="formTitle">Monte um cenário</h2>
+            <p class="panel-description">Escolha a disciplina e informe quantas aulas futuras você deseja simular.</p>
+
+            <form id="simulationForm" novalidate>
+              <div class="mb-4">
+                <label class="form-label" for="discipline">Disciplina</label>
+                <select class="form-select" id="discipline" name="discipline"></select>
+              </div>
+
+              <div>
+                <label class="form-label" for="extraAbsences">Faltas futuras que deseja simular</label>
+                <input
+                  class="form-control"
+                  id="extraAbsences"
+                  name="extraAbsences"
+                  type="number"
+                  min="0"
+                  max="1000"
+                  step="1"
+                  value="0"
+                  inputmode="numeric"
+                  aria-describedby="absenceHelp"
+                >
+                <div class="field-help" id="absenceHelp">Informe um número inteiro maior ou igual a zero.</div>
+              </div>
+            </form>
+
+            <div class="prototype-note">
+              <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+              Simulação independente: usa os dados em cache temporário e não altera seus registros oficiais no SUAP.
+            </div>
+          </section>
+
+          <section class="panel result-panel" id="resultPanel" aria-labelledby="resultTitle" aria-live="polite" data-risk="estavel">
+            <div class="result-heading">
+              <div>
+                <h2 id="resultTitle">Resultado projetado</h2>
+                <p class="panel-description mb-0" id="resultDiscipline">—</p>
+              </div>
+              <span class="badge-state" id="resultStatus">—</span>
+            </div>
+
+            <div class="projected-frequency" id="projectedFrequency">—</div>
+            <div class="projected-label" id="projectedLabel">frequência projetada</div>
+
+            <div class="progress" role="progressbar" id="frequencyProgress" aria-label="Frequência projetada" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" id="frequencyBar" style="width: 0%"></div>
+            </div>
+
+            <div class="result-stats">
+              <div class="result-stat">
+                <span>Faltas acumuladas</span>
+                <strong id="projectedAbsences">—</strong>
+              </div>
+              <div class="result-stat">
+                <span>Faltas restantes</span>
+                <strong id="remainingAbsences">—</strong>
+              </div>
+            </div>
+
+            <p class="result-message" id="resultMessage"></p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./simulator.js"></script>
+</body>
+</html>

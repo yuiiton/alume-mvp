@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <!-- Define a codificação, a escala em dispositivos móveis e a cor do navegador. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>Alume — Login</title>
+
+  <!-- Bootstrap fornece estilos utilitários para o formulário e o botão. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Cor de destaque da marca e cor da linha dos campos do formulário. */
+    :root {
+      --green: #16a34a;
+      --line: #373737;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Centraliza o cartão e define a aparência geral da tela de login. */
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 50% 20%, #101010 0, #000 62%);
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(850px, 100%);
+      min-height: 575px;
+      border: 1px solid #343434;
+      border-radius: 24px;
+      padding: 72px 9% 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #101010;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .45);
+    }
+
+    /* Nome do produto e frase explicativa acima dos campos. */
+    .brand {
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      color: var(--green);
+      margin: 0;
+    }
+
+    .tagline {
+      font-size: 1.22rem;
+      text-align: center;
+      margin-top: 4px;
+      color: #bbb;
+    }
+
+    /* Largura e espaçamento dos campos e botão de envio. */
+    .login-form {
+      width: min(610px, 100%);
+      margin-top: 75px;
+    }
+
+    .form-control {
+      color: #fff;
+      background: #090909;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+      font-size: .98rem;
+      box-shadow: none !important;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .form-control::placeholder {
+      color: #eee;
+      opacity: 1;
+    }
+
+    .form-control:focus {
+      background: #090909;
+      color: #fff;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, .16) !important;
+    }
+
+    .enter {
+      margin: 42px auto 0;
+      display: block;
+      width: min(314px, 100%);
+      height: 62px;
+      border-radius: 14px;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #fff;
+      font-size: 1.38rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .enter:hover,
+    .enter:focus {
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+    }
+
+    .enter:hover {
+      transform: translateY(-2px);
+    }
+
+    .enter:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    /* Área para mensagens de estado, anunciadas também por leitores de tela. */
+    .notice {
+      margin-top: 16px;
+      font-size: .85rem;
+      color: #ddd;
+      min-height: 22px;
+      text-align: center;
+    }
+
+    /* Reduz dimensões e espaçamentos em telas estreitas. */
+    @media (max-width: 600px) {
+      .login-card {
+        min-height: 540px;
+        padding: 54px 8%;
+        border-radius: 21px;
+      }
+
+      .brand {
+        font-size: 2rem;
+      }
+
+      .tagline {
+        font-size: 1rem;
+      }
+
+      .login-form {
+        margin-top: 68px;
+      }
+
+      .enter {
+        margin-top: 38px;
+        height: 58px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cartão de autenticação demonstrativo, centralizado na janela. -->
+  <main class="login-card" aria-labelledby="page-title">
+    <header class="text-center">
+      <h1 class="brand" id="page-title">ALUME</h1>
+      <p class="tagline mb-0">Seu Gerenciador De Frequência Acadêmica</p>
+    </header>
+
+    <!-- O formulário usa campos obrigatórios, mas não consulta um serviço real. -->
+    <form class="login-form" id="loginForm">
+      <div class="mb-2">
+        <label class="visually-hidden" for="login">Login</label>
+        <input
+          class="form-control"
+          id="login"
+          name="login"
+          type="text"
+          placeholder="Login"
+          autocomplete="username"
+          required
+        >
+      </div>
+      <div>
+        <label class="visually-hidden" for="password">Senha</label>
+        <input
+          class="form-control"
+          id="password"
+          name="password"
+          type="password"
+          placeholder="Senha"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+      <button class="btn enter" type="submit">ENTRAR</button>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    // Intercepta o envio e informa que a autenticação é apenas demonstrativa.
+    document.getElementById('loginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      document.getElementById('notice').textContent =
+        'Protótipo de tela — autenticação não conectada.';
+    });
+  </script>
+</body>
+</html>

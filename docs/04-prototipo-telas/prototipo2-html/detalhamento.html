@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <!-- Define a codificação, a escala em dispositivos móveis e a cor do navegador. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>Alume — Detalhamento de frequência</title>
+
+  <!-- Bootstrap fornece estilos utilitários e Bootstrap Icons fornece os ícones. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* Cores de destaque e regra de dimensionamento comum aos elementos. */
+    :root {
+      --green: #16a34a;
+      --line: #eee;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    /* Layout principal: navegação lateral e conteúdo da tela. */
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid #252525;
+      padding: 32px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+      background: #090909;
+    }
+
+    /* Marca do produto e estilos dos links de navegação. */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      background: white;
+      color: #171717;
+      width: 33px;
+      height: 33px;
+      border-radius: 11px;
+      box-shadow: 0 0 0 5px #1d1d1d;
+    }
+
+    .side .nav-link {
+      color: #aaa;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      font-size: .87rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .side .nav-link:hover,
+    .side .nav-link.active {
+      color: #fff;
+      background: #1d1d1d;
+    }
+
+    .side .nav-link.active {
+      box-shadow: inset 2px 0 var(--green);
+    }
+
+    .nav-title {
+      color: #777;
+      text-transform: uppercase;
+      font-size: .66rem;
+      letter-spacing: .12em;
+      padding: 0 11px;
+      margin-bottom: 8px;
+    }
+
+    /* Cartão central com o resumo da frequência da disciplina escolhida. */
+    main {
+      padding: clamp(24px, 5vw, 64px);
+    }
+
+    .detail-card {
+      max-width: 1000px;
+      min-height: 570px;
+      border: 1px solid #343434;
+      border-radius: 24px;
+      margin: auto;
+      padding: 38px clamp(24px, 5vw, 60px);
+      background: #101010;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+    }
+
+    .back {
+      color: #fff;
+      text-decoration: none;
+      font-size: .9rem;
+    }
+
+    .back:hover {
+      color: #bbb;
+    }
+
+    .back:focus-visible,
+    .side .nav-link:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+
+    .simulate-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 24px;
+      padding: 11px 15px;
+      border: 1px solid rgba(22, 163, 74, .4);
+      border-radius: 12px;
+      color: #fff;
+      background: #090909;
+      text-decoration: none;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .simulate-link:hover {
+      border-color: var(--green);
+      background: #141414;
+      color: #fff;
+    }
+
+    .simulate-link:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+
+    .course-title {
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -.04em;
+      margin: 18px 0 4px;
+    }
+
+    .subtitle {
+      color: #bbb;
+    }
+
+    /* Percentual em destaque e cartões com os indicadores de faltas. */
+    .percent {
+      text-align: center;
+      width: 190px;
+      margin: 42px auto 28px;
+      padding: 24px 18px;
+      border: 1px solid rgba(22, 163, 74, .4);
+      border-radius: 22px;
+      background: #090909;
+    }
+
+    .percent strong {
+      display: block;
+      color: var(--green);
+      font-size: 3rem;
+      line-height: 1.1;
+    }
+
+    .percent span {
+      font-size: 1.05rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .metric {
+      border: 1px solid #343434;
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 98px;
+      background: #090909;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .metric:hover {
+      transform: translateY(-2px);
+      border-color: #555;
+    }
+
+    .metric span {
+      display: block;
+      font-size: .9rem;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.7rem;
+      margin-top: 7px;
+      color: var(--green);
+    }
+
+    /* Em telas menores, fixa a navegação embaixo e empilha os indicadores. */
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      main {
+        padding: 18px 12px 88px;
+      }
+
+      .side {
+        position: fixed;
+        z-index: 3;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 68px;
+        border: 0;
+        border-top: 1px solid #292929;
+        padding: 6px 10px;
+        display: block;
+      }
+
+      .brand,
+      .nav-title {
+        display: none;
+      }
+
+      .side nav {
+        height: 100%;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+      }
+
+      .side .nav-link {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 7px 4px;
+        font-size: .55rem;
+        text-align: center;
+      }
+
+      .side .nav-link i {
+        font-size: 1rem;
+      }
+
+      .side .nav-link span {
+        max-width: 66px;
+        overflow-wrap: anywhere;
+      }
+
+      .side .nav-link.active {
+        box-shadow: inset 0 2px var(--green);
+      }
+
+      .detail-card {
+        min-height: calc(100vh - 120px);
+        border-radius: 21px;
+        padding: 25px 18px;
+      }
+
+      .course-title {
+        font-size: 1.55rem;
+      }
+
+      .percent {
+        margin: 38px auto 24px;
+        width: 168px;
+        padding: 20px 14px;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .metric {
+        min-height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .metric strong {
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Links para as telas do protótipo; aria-current identifica a página atual. -->
+    <aside class="side" aria-label="Navegação principal">
+      <a class="brand" href="index.html">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        alume
+      </a>
+      <nav>
+        <div class="nav-title">Menu</div>
+        <a class="nav-link active" href="index.html">
+          <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="agenda.html">
+          <i class="bi bi-calendar3"></i><span>Minha agenda</span>
+        </a>
+        <a class="nav-link" href="simulador.html">
+          <i class="bi bi-calculator"></i><span>Simulador de faltas</span>
+        </a>
+        <a class="nav-link" href="assistente.html">
+          <i class="bi bi-chat-dots"></i><span>Assistente</span>
+        </a>
+        <a class="nav-link" href="login.html">
+          <i class="bi bi-box-arrow-in-right"></i><span>Login</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Detalhes da disciplina e informações de frequência exibidas ao estudante. -->
+    <main>
+      <section class="detail-card">
+        <a class="back" href="index.html">
+          <i class="bi bi-arrow-left me-1"></i>Minhas disciplinas
+        </a>
+        <h1 class="course-title">Lógica de programação</h1>
+        <p class="subtitle">Detalhamento de frequência</p>
+
+        <div class="percent">
+          <strong>92%</strong>
+          <span>Frequência atual</span>
+        </div>
+
+        <!-- Indicadores: aulas totais, faltas já acumuladas e faltas restantes. -->
+        <div class="metrics">
+          <article class="metric">
+            <span>Total de aulas</span>
+            <strong>72</strong>
+          </article>
+          <article class="metric">
+            <span>Quantidade de faltas</span>
+            <strong>8</strong>
+          </article>
+          <article class="metric">
+            <span>Faltas restantes</span>
+            <strong>10</strong>
+          </article>
+        </div>
+
+        <!-- Abre a simulação já com a disciplina desta tela selecionada. -->
+        <a class="simulate-link" href="simulador.html?disciplina=logica">
+          <i class="bi bi-calculator"></i>Simular faltas nesta disciplina
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

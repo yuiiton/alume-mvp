@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <!-- Define a codificação, a escala em dispositivos móveis e a cor do navegador. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>Alume — Simulador de faltas</title>
+
+  <!-- Bootstrap fornece estilos utilitários e Bootstrap Icons fornece os ícones. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    /* Cores do produto e dimensões básicas dos elementos. */
+    :root {
+      --green: #16a34a;
+      --yellow: #eab308;
+      --red: #dc2626;
+      --line: #343434;
+      --surface: #101010;
+      --muted: #aaa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 75% 0%, #101010 0, #000 58%);
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    /* Reserva uma coluna para a navegação e outra para o conteúdo. */
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+    }
+
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid #252525;
+      padding: 32px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+      background: #090909;
+    }
+
+    /* Identidade visual da marca e da navegação principal. */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      border-radius: 11px;
+      color: #171717;
+      background: #fff;
+      box-shadow: 0 0 0 5px #1d1d1d;
+    }
+
+    .nav-title {
+      margin-bottom: 8px;
+      padding: 0 11px;
+      color: #777;
+      font-size: .66rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .side .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      border-radius: 11px;
+      color: #aaa;
+      font-size: .87rem;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .side .nav-link:hover,
+    .side .nav-link.active {
+      color: #fff;
+      background: #1d1d1d;
+    }
+
+    .side .nav-link.active {
+      box-shadow: inset 2px 0 var(--green);
+    }
+
+    .side .nav-link:focus-visible,
+    .simulate-button:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 3px;
+    }
+
+    /* Coloca os cartões no centro e limita sua largura em telas grandes. */
+    main {
+      padding: clamp(24px, 5vw, 64px);
+    }
+
+    .content {
+      width: min(100%, 1000px);
+      margin: 0 auto;
+    }
+
+    .page-heading {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: .75rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -.05em;
+    }
+
+    .page-heading p {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    /* Formulário de cenário e resumo calculado pelo navegador. */
+    .simulator-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 18px;
+    }
+
+    .panel {
+      padding: clamp(20px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .panel-description {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: .87rem;
+      line-height: 1.55;
+    }
+
+    .form-label {
+      margin-bottom: 8px;
+      font-size: .88rem;
+      font-weight: 550;
+    }
+
+    .form-select,
+    .form-control {
+      min-height: 48px;
+      border: 1px solid #3c3c3c;
+      border-radius: 12px;
+      color: #fff;
+      background-color: #090909;
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+      border-color: var(--green);
+      color: #fff;
+      background-color: #090909;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, .16);
+    }
+
+    .form-select option {
+      color: #fff;
+      background: #090909;
+    }
+
+    .field-help {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .simulate-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 22px;
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      color: #fff;
+      background: var(--green);
+      font-weight: 600;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .simulate-button:hover {
+      transform: translateY(-1px);
+      border-color: #15803d;
+      color: #fff;
+      background: #15803d;
+    }
+
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-status {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: var(--green);
+      font-size: .72rem;
+      font-weight: 600;
+    }
+
+    .result-status.warning {
+      color: var(--yellow);
+    }
+
+    .result-status.danger {
+      color: var(--red);
+    }
+
+    .projected-frequency {
+      margin: 26px 0 5px;
+      color: var(--green);
+      font-size: clamp(2.6rem, 5vw, 3.6rem);
+      font-weight: 650;
+      letter-spacing: -.06em;
+      line-height: 1;
+    }
+
+    .projected-label {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .progress {
+      height: 9px;
+      margin: 18px 0 22px;
+      border-radius: 999px;
+      background: #343434;
+    }
+
+    .progress-bar {
+      border-radius: inherit;
+      background: var(--green);
+      transition: width .25s ease, background .25s ease;
+    }
+
+    .progress-bar.warning {
+      background: var(--yellow);
+    }
+
+    .progress-bar.danger {
+      background: var(--red);
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .result-stat {
+      padding: 14px;
+      border: 1px solid #292929;
+      border-radius: 13px;
+      background: #090909;
+    }
+
+    .result-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .result-stat strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 1.2rem;
+    }
+
+    .result-message {
+      min-height: 42px;
+      margin: 16px 0 0;
+      color: #ddd;
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+
+    .prototype-note {
+      margin-top: 18px;
+      padding: 13px 15px;
+      border-left: 3px solid var(--blue);
+      border-radius: 0 10px 10px 0;
+      color: #c7c7c7;
+      background: #101010;
+      font-size: .8rem;
+      line-height: 1.55;
+    }
+
+    /* Empilha os painéis e reduz a navegação para telas estreitas. */
+    @media (max-width: 900px) {
+      .simulator-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      main {
+        padding: 28px 16px 96px;
+      }
+
+      .side {
+        position: fixed;
+        z-index: 3;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 68px;
+        padding: 6px 8px;
+        border: 0;
+        border-top: 1px solid #292929;
+        display: block;
+      }
+
+      .brand,
+      .nav-title {
+        display: none;
+      }
+
+      .side nav {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: space-around;
+      }
+
+      .side .nav-link {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 7px 4px;
+        font-size: .55rem;
+        text-align: center;
+      }
+
+      .side .nav-link i {
+        font-size: 1rem;
+      }
+
+      .side .nav-link span {
+        max-width: 66px;
+        overflow-wrap: anywhere;
+      }
+
+      .side .nav-link.active {
+        box-shadow: inset 0 2px var(--green);
+      }
+
+      .result-stats {
+        gap: 8px;
+      }
+
+      .result-stat {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Navegação entre as telas principais do protótipo. -->
+    <aside class="side" aria-label="Navegação principal">
+      <a class="brand" href="index.html">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        alume
+      </a>
+      <nav>
+        <div class="nav-title">Menu</div>
+        <a class="nav-link" href="index.html"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+        <a class="nav-link" href="agenda.html"><i class="bi bi-calendar3"></i><span>Minha agenda</span></a>
+        <a class="nav-link active" href="simulador.html" aria-current="page"><i class="bi bi-calculator"></i><span>Simulador de faltas</span></a>
+        <a class="nav-link" href="assistente.html"><i class="bi bi-chat-dots"></i><span>Assistente</span></a>
+        <a class="nav-link" href="login.html"><i class="bi bi-box-arrow-in-right"></i><span>Login</span></a>
+      </nav>
+    </aside>
+
+    <main>
+      <div class="content">
+        <!-- Explica a finalidade do recurso antes da área de simulação. -->
+        <header class="page-heading">
+          <div class="eyebrow">Planeje seus próximos passos</div>
+          <h1>Simulador de faltas</h1>
+          <p>Veja como ausências hipotéticas podem afetar sua frequência.</p>
+        </header>
+
+        <div class="simulator-grid">
+          <!-- O formulário escolhe uma disciplina e informa ausências hipotéticas. -->
+          <section class="panel" aria-labelledby="formTitle">
+            <h2 id="formTitle">Monte um cenário</h2>
+            <p class="panel-description">Escolha a disciplina e informe quantas aulas você quer simular.</p>
+
+            <form id="simulationForm" novalidate>
+              <div class="mb-4">
+                <label class="form-label" for="discipline">Disciplina</label>
+                <select class="form-select" id="discipline" name="discipline">
+                  <option value="logica">Lógica de programação</option>
+                  <option value="administracao">Administração</option>
+                  <option value="banco">Banco de dados</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label" for="extraAbsences">Faltas que deseja simular</label>
+                <input class="form-control" id="extraAbsences" name="extraAbsences" type="number" min="0" step="1" value="0" inputmode="numeric" aria-describedby="absenceHelp">
+                <div class="field-help" id="absenceHelp">Informe um número inteiro de aulas.</div>
+              </div>
+
+              
+            </form>
+
+            <!-- Informa que a simulação de demonstração não altera frequência oficial. -->
+            <div class="prototype-note">
+              <i class="bi bi-info-circle me-1"></i>
+              Simulação demonstrativa: não altera seus registros acadêmicos. Na aplicação real, os dados seriam obtidos pelo backend a partir da sessão temporária.
+            </div>
+          </section>
+
+          <!-- Resultados recalculados no navegador a partir dos dados de demonstração. -->
+          <section class="panel result-panel" aria-labelledby="resultTitle" aria-live="polite">
+            <div class="result-heading">
+              <div>
+                <h2 id="resultTitle">Resultado projetado</h2>
+                <p class="panel-description mb-0" id="resultDiscipline">Lógica de programação</p>
+              </div>
+              <span class="result-status" id="resultStatus">Dentro do limite</span>
+            </div>
+
+            <div class="projected-frequency" id="projectedFrequency">92%</div>
+            <div class="projected-label">frequência projetada</div>
+            <div class="progress" role="progressbar" id="frequencyProgress" aria-label="Frequência projetada" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" id="frequencyBar" style="width: 92%"></div>
+            </div>
+
+            <div class="result-stats">
+              <div class="result-stat">
+                <span>Faltas acumuladas</span>
+                <strong id="projectedAbsences">4</strong>
+              </div>
+              <div class="result-stat">
+                <span>Faltas restantes</span>
+                <strong id="remainingAbsences">8</strong>
+              </div>
+            </div>
+            <p class="result-message" id="resultMessage">Você ainda pode ter 8 falta(s) sem ultrapassar o limite de 12.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Dados fictícios que ilustram a frequência atual de cada disciplina.
+    // Na aplicação real, a fonte seria o backend usando os dados da sessão temporária.
+    const disciplines = {
+      logica: {
+        name: 'Lógica de programação',
+        totalClasses: 50,
+        currentAbsences: 4
+      },
+      administracao: {
+        name: 'Administração',
+        totalClasses: 53,
+        currentAbsences: 8
+      },
+      banco: {
+        name: 'Banco de dados',
+        totalClasses: 67,
+        currentAbsences: 16
+      }
+    };
+
+    // Busca os elementos que serão atualizados após cada simulação.
+    const disciplineSelect = document.getElementById('discipline');
+    const extraAbsencesInput = document.getElementById('extraAbsences');
+    const resultDiscipline = document.getElementById('resultDiscipline');
+    const resultStatus = document.getElementById('resultStatus');
+    const projectedFrequency = document.getElementById('projectedFrequency');
+    const projectedAbsences = document.getElementById('projectedAbsences');
+    const remainingAbsences = document.getElementById('remainingAbsences');
+    const resultMessage = document.getElementById('resultMessage');
+    const frequencyProgress = document.getElementById('frequencyProgress');
+    const frequencyBar = document.getElementById('frequencyBar');
+
+    // Atualiza todos os indicadores a partir da disciplina e do número informado.
+    function updateSimulation() {
+      const discipline = disciplines[disciplineSelect.value];
+      const requestedAbsences = Number(extraAbsencesInput.value);
+      const possibleExtraAbsences = discipline.totalClasses - discipline.currentAbsences;
+
+      extraAbsencesInput.max = String(possibleExtraAbsences);
+      extraAbsencesInput.setCustomValidity('');
+      extraAbsencesInput.removeAttribute('aria-invalid');
+
+      // Valida o cenário e evita apresentar um resultado antigo como se fosse atual.
+      if (
+        extraAbsencesInput.value.trim() === '' ||
+        !Number.isInteger(requestedAbsences) ||
+        requestedAbsences < 0 ||
+        requestedAbsences > possibleExtraAbsences
+      ) {
+        const message = requestedAbsences > possibleExtraAbsences
+          ? 'O máximo possível nesta disciplina é ' + possibleExtraAbsences + ' falta(s).'
+          : 'Informe um número inteiro de faltas entre 0 e ' + possibleExtraAbsences + '.';
+
+        extraAbsencesInput.setCustomValidity(message);
+        extraAbsencesInput.setAttribute('aria-invalid', 'true');
+        resultDiscipline.textContent = discipline.name;
+        projectedFrequency.textContent = '—';
+        projectedAbsences.textContent = '—';
+        remainingAbsences.textContent = '—';
+        resultStatus.textContent = 'Revise o valor';
+        resultStatus.className = 'result-status warning';
+        resultMessage.textContent = message;
+        frequencyBar.style.width = '0%';
+        frequencyBar.className = 'progress-bar warning';
+        frequencyProgress.setAttribute('aria-valuenow', '0');
+        return;
+      }
+
+      const projectedTotalAbsences = discipline.currentAbsences + requestedAbsences;
+      const absenceLimit = Math.floor(discipline.totalClasses * 0.25);
+      const remaining = Math.max(0, absenceLimit - projectedTotalAbsences);
+      const frequency = Math.round(
+        ((discipline.totalClasses - projectedTotalAbsences) / discipline.totalClasses) * 100
+      );
+      const exceededBy = Math.max(0, projectedTotalAbsences - absenceLimit);
+
+      resultDiscipline.textContent = discipline.name;
+      projectedFrequency.textContent = frequency + '%';
+      projectedAbsences.textContent = projectedTotalAbsences;
+      remainingAbsences.textContent = remaining;
+      frequencyBar.style.width = frequency + '%';
+      frequencyProgress.setAttribute('aria-valuenow', String(frequency));
+      resultStatus.className = 'result-status';
+      frequencyBar.className = 'progress-bar';
+
+      // Apresenta a margem e um estado visual de atenção conforme o limite de 25%.
+      if (exceededBy > 0) {
+        resultStatus.textContent = 'Limite ultrapassado';
+        resultStatus.classList.add('danger');
+        frequencyBar.classList.add('danger');
+        resultMessage.textContent =
+          'O cenário ultrapassa o limite de ' + absenceLimit + ' faltas em ' + exceededBy + '.';
+      } else if (remaining <= 2) {
+        resultStatus.textContent = 'Atenção ao limite';
+        resultStatus.classList.add('warning');
+        frequencyBar.classList.add('warning');
+        resultMessage.textContent =
+          'Restam ' + remaining + ' ' + (remaining === 1 ? 'falta' : 'faltas') +
+          ' até o limite de ' + absenceLimit + '.';
+      } else {
+        resultStatus.textContent = 'Dentro do limite';
+        resultMessage.textContent =
+          'Você ainda pode ter ' + remaining + ' ' + (remaining === 1 ? 'falta' : 'faltas') +
+          ' sem ultrapassar o limite de ' + absenceLimit + '.';
+      }
+    }
+
+    // Permite acessar a tela a partir do detalhamento com a disciplina já escolhida.
+    const requestedDiscipline = new URLSearchParams(window.location.search).get('disciplina');
+    if (requestedDiscipline && disciplines[requestedDiscipline]) {
+      disciplineSelect.value = requestedDiscipline;
+    }
+
+    // Recalcula quando o formulário é enviado ou qualquer campo é alterado.
+    document.getElementById('simulationForm').addEventListener('submit', event => {
+      event.preventDefault();
+      updateSimulation();
+    });
+    disciplineSelect.addEventListener('change', updateSimulation);
+    extraAbsencesInput.addEventListener('input', updateSimulation);
+
+    // Mostra o resultado inicial da disciplina selecionada ao abrir a página.
+    updateSimulation();
+  </script>
+</body>
+</html>
