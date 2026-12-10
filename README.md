@@ -62,14 +62,3 @@ Acesse **`http://localhost:5500`** (use `localhost`, e não `127.0.0.1`, para pr
 cd backend
 .venv\Scripts\python.exe -m pytest -v
 ```
-
-## Deploy gratuito (Upstash + Render + Vercel)
-
-1. **Redis (Upstash):** crie um banco Redis no [Upstash](https://upstash.com/) e copie a URL `rediss://...`.
-2. **Backend (Render):** conecte o repositório no [Render](https://render.com/) (ele detecta automaticamente o `render.yaml` na raiz, ou configure *Root Directory*: `backend`, *Build*: `pip install -r requirements.txt`, *Start*: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`). Preencha as variáveis:
-   - `REDIS_URL`: URL `rediss://...` do Upstash
-   - `JWT_SECRET` e `API_KEY_ENCRYPTION_SECRET`: segredos aleatórios (32+ caracteres)
-   - `COOKIE_SECURE=true`
-   - `ALLOWED_ORIGINS`: `["https://SEU-PROJETO.vercel.app"]`
-3. **Frontend (Vercel):** antes de publicar a pasta `frontend/` na [Vercel](https://vercel.com/), substitua `https://SEU-BACKEND.onrender.com` pela URL real do seu serviço no Render dentro de `frontend/vercel.json` (isso mantém frontend e `/api` no mesmo domínio para preservar cookies `SameSite=Lax` e o PWA).
-
