@@ -84,7 +84,7 @@ Essa delimitação existe porque o Alume consultará informações do Suap que s
 
 # Visão geral da solução
 
-O Alume possuirá um site que poderá ser acessado por qualquer dispositivo que esteja conectado à internet. O estudante acessa o site autenticando-se com suas credenciais do Suap e, dentro dele, encontra três telas principais:
+O Alume possuirá um site que poderá ser acessado por qualquer dispositivo que esteja conectado à internet. O estudante acessa o site autenticando-se com suas credenciais do Suap e, dentro dele, encontra as seguintes telas e funcionalidades:
 
 - **Tela de login:** permite que o estudante se autentique com sua matrícula e senha do Suap.
 - **Dashboard (tela inicial após o login):** apresenta o resumo geral e as informações de cada disciplina do período letivo atual, ordenadas por risco de reprovação por falta, além de um botão para ressincronizar os dados acadêmicos com o Suap.

@@ -16,7 +16,7 @@ export async function login(username, password) {
 }
 
 /**
- * F05 — Encerra a sessão. Será usada pelo botão "Sair" nas telas autenticadas.
+ * F05 — Encerra a sessão ativa no backend.
  */
 export async function logout() {
   const result = await request('/auth/logout', { method: 'POST' });

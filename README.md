@@ -10,6 +10,7 @@ Plataforma web (PWA) para acompanhamento e gerenciamento de frequência acadêmi
 - **Simulador de Faltas (`POST /simulator`):** simula ausências futuras diretamente sobre o cache no Redis (sem consultar o SUAP nem alterar registros oficiais), projetando frequência com base em `ch_cumprida_aula`.
 - **Chave de API do Gemini (`GET/PUT/DELETE /api-key`):** armazenamento criptografado (Fernet) no Redis por matrícula, sem prazo de expiração e removível pelo usuário.
 - **Assistente Inteligente de Frequência (`POST /assistant/chat`):** conversa em linguagem natural com Google Gemini e *tool calling* (situação geral, disciplina específica, alertas, próximas aulas e simulação).
+- **Feedback e Insights (`GET/PUT /feedback/me`, `GET /feedback/insights`):** questionário de avaliação do MVP armazenado no Redis por matrícula, com painel resumido de insights restrito à conta administradora.
 - **PWA e Mobile:** instalável via `manifest.json` + Service Worker (`sw.js`, nunca cacheando rotas de API) e barra de navegação inferior fixa em dispositivos móveis.
 
 ## Estrutura do projeto

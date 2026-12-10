@@ -138,7 +138,7 @@ class DisciplinesService:
                 session.suap_access_token, period_out.codigo
             )
         except SuapTokenRejectedError:
-            # O SUAP recusou o token antes do prazo: a sessão não serve mais (arquitetura 6.3).
+            # O SUAP recusou o token antes do prazo: a sessão deve ser encerrada.
             await self._drop_session(session.sid, session.matricula)
             raise UnauthorizedError() from None
         return disciplines, period_out

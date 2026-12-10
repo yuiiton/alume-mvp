@@ -51,11 +51,11 @@ class AuthService:
         A senha só existe nesta função e na chamada ao SUAP; não é armazenada nem registrada.
         Se já houver um cookie de sessão anterior válido, a sessão antiga é revogada.
         """
-        # 1-3. SUAP valida as credenciais. O refresh token já é descartado no mapper.
+        # O refresh token do SUAP é descartado no mapper; o Alume usa apenas o access token.
         auth = await self._suap.authenticate(username, password)
         matricula = (auth.username or username).strip()
 
-        # 4-5. Expiração do token do SUAP define o TTL da sessão e o exp do JWT do Alume.
+        # A expiração do token do SUAP define o TTL da sessão e o exp do JWT do Alume.
         try:
             exp = read_suap_token_expiration(auth.access_token)
         except InvalidSuapTokenError:
@@ -67,12 +67,11 @@ class AuthService:
             logger.warning("SUAP devolveu um access token já expirado.")
             raise SuapUnavailableError()
 
-        # 6. Sessão no Redis. Se falhar, levanta SessionServiceUnavailableError e
-        #    nenhum JWT é emitido.
+        # Só emite o JWT após confirmar a gravação da sessão no Redis.
         sid = generate_sid()
         await self._sessions.create(sid, matricula, auth.access_token, ttl_seconds)
 
-        # Garante renovação dos dados acadêmicos a cada novo login.
+        # Invalida cache anterior para garantir dados atualizados a cada novo login.
         if self._academic_cache is not None:
             await self._academic_cache.delete(matricula)
 
@@ -80,7 +79,6 @@ class AuthService:
         if previous_token:
             await self._drop_previous_session(previous_token)
 
-        # 7. Só agora, com a sessão confirmada, o JWT do Alume é emitido.
         token = issue_alume_jwt(sid, exp, self._settings)
         return LoginResult(jwt=token, ttl_seconds=ttl_seconds)
 

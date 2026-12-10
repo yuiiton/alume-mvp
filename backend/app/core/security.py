@@ -126,10 +126,7 @@ async def get_current_session(
     settings: Settings = Depends(get_settings),
     store: SessionStore = Depends(get_session_store),
 ) -> SessionUsuario:
-    """Valida o JWT do cookie e confirma a sessão no Redis.
-
-    Usada pelas rotas autenticadas (a partir das próximas etapas do MVP).
-    """
+    """Valida o JWT do cookie e confirma a sessão no Redis."""
     token = request.cookies.get(settings.cookie_name)
     if not token:
         raise UnauthorizedError()
